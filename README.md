@@ -48,11 +48,17 @@ intervals under a prior completeness hypothesis and a growth condition.
 
 The checked declaration is `MO515847.disproof : ¬ MO515847.Conjecture`.
 `Fin n → Bool` supplies one sign per term in the length-`n` prefix.
-Indexing starts at zero. Lean's value of the first ratio with empty
-preceding sum has no effect on the limsup. The Solution verifies that the
-rounding formula used in `gridDist` gives the minimum across the entire
-lattice, and proves the exact prefix minimum in
-`MO515847.completed_prefix_minimum`. The dependencies of the refutation use
+Indexing starts at zero. The ratio hypothesis requires a real constant
+$c<1$ that bounds every sufficiently late ratio. This is equivalent to an
+extended-real limsup below one. The first ratio has an empty preceding
+sum, and the eventual bound depends only on later ratios.
+
+`StatementAudit.lean` states the original conjecture with one-based indices,
+minima over the lattice and over integer signs, and an extended-real limsup.
+`MO515847Audit.sourceStatement_iff` proves both directions of its equivalence
+with the Comparator statement, and `MO515847Audit.source_disproof` derives its
+negation. The Solution proves the exact block-prefix minimum in
+`MO515847.completed_prefix_minimum`. The refutation uses
 `propext`, `Classical.choice` and `Quot.sound`.
 
 Build with Lean 4.35.0 and the Mathlib revision in the Lake manifest.

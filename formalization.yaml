@@ -6,7 +6,7 @@ project:
     We refute a conjecture on balancing the sign choices of long prefixes of
     positive integer sequences. A strictly increasing sequence has divergent
     total distance to every real lattice of spacing greater than one, and its
-    term-to-preceding-sum ratios have limsup at most 3/4. At the end of every
+    term-to-preceding-sum ratios are eventually at most 3/4. At the end of every
     complete three-term block, the smallest possible absolute signed sum is
     exactly 2. This gives infinitely many prefixes that fail the proposed
     bound of 1.
@@ -77,12 +77,14 @@ fidelity:
   divergences: >-
     The Lean sequence is zero-indexed and uses rounding to compute distance
     to the lattice. The solution proves that rounding gives the minimum over
-    all lattice points. The first ratio uses Lean's convention for division
-    by zero, and this single term has no effect on the limsup.
+    all lattice points. The ratio hypothesis uses an eventual real upper
+    bound strictly below one, and StatementAudit proves its equivalence to
+    the source's extended-real limsup condition. The first ratio uses Lean's
+    convention for division by zero, and an eventual bound concerns only the tail.
 
 review:
   status: agent-reviewed
-  notes: The original formalization was checked against an independently restated Lean target and replayed by leanchecker.
+  notes: StatementAudit proves equivalence to an independently restated one-based conjecture using integer signs and the extended-real limsup.
 
 alignment:
   namespace: MO515847
@@ -91,6 +93,6 @@ alignment:
       lean: MO515847.disproof
       module: Solution
       status: proved
-      note: The theorem proves the negation of the full conjecture.
+      note: StatementAudit establishes both directions of the statement equivalence and derives the negation of its source formulation.
 
 acknowledgements: John C posed the question. The proof uses Lean and Mathlib.

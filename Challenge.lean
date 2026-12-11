@@ -33,12 +33,13 @@ def prefixSum (a : ℕ → ℕ) (n : ℕ) : ℕ :=
 def finiteSignedSum (a : ℕ → ℕ) {n : ℕ} (sign : Fin n → Bool) : ℤ :=
   ∑ i : Fin n, if sign i then (a i : ℤ) else -(a i : ℤ)
 
-/-- The zero-indexed statement of the original conjecture. -/
+/-- The zero-indexed statement of the original conjecture. The ratio condition is expressed
+using an eventual real upper bound strictly below one. -/
 def Conjecture : Prop :=
   ∀ a : ℕ → ℕ, (∀ n, 0 < a n) →
     (∀ spacing : ℝ, 1 < spacing →
       Tendsto (fun n : ℕ ↦ ∑ i ∈ range n, gridDist spacing (a i : ℝ)) atTop atTop) →
-    limsup (fun n : ℕ ↦ (a n : ℝ) / (prefixSum a n : ℝ)) atTop < 1 →
+    (∃ c : ℝ, c < 1 ∧ ∀ᶠ n : ℕ in atTop, (a n : ℝ) / (prefixSum a n : ℝ) ≤ c) →
     ∀ᶠ n : ℕ in atTop, ∃ sign : Fin n → Bool, |finiteSignedSum a sign| ≤ 1
 
 /-- MathOverflow 515847 is false. -/

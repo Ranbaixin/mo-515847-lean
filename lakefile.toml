@@ -1,6 +1,6 @@
 name = "MO515847"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution"]
+defaultTargets = ["Challenge", "Solution", "StatementAudit"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,6 @@ name = "Challenge"
 
 [[lean_lib]]
 name = "Solution"
+
+[[lean_lib]]
+name = "StatementAudit"

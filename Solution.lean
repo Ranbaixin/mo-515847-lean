@@ -45,12 +45,13 @@ def signedSum (a : ℕ → ℕ) (sign : ℕ → Bool) (n : ℕ) : ℤ :=
 def finiteSignedSum (a : ℕ → ℕ) {n : ℕ} (sign : Fin n → Bool) : ℤ :=
   ∑ i : Fin n, if sign i then (a i : ℤ) else -(a i : ℤ)
 
-/-- The zero-indexed statement of the original conjecture. -/
+/-- The zero-indexed statement of the original conjecture. The ratio condition is expressed
+using an eventual real upper bound strictly below one. -/
 def Conjecture : Prop :=
   ∀ a : ℕ → ℕ, (∀ n, 0 < a n) →
     (∀ spacing : ℝ, 1 < spacing →
       Tendsto (fun n : ℕ ↦ ∑ i ∈ range n, gridDist spacing (a i : ℝ)) atTop atTop) →
-    limsup (fun n : ℕ ↦ (a n : ℝ) / (prefixSum a n : ℝ)) atTop < 1 →
+    (∃ c : ℝ, c < 1 ∧ ∀ᶠ n : ℕ in atTop, (a n : ℝ) / (prefixSum a n : ℝ) ≤ c) →
     ∀ᶠ n : ℕ in atTop, ∃ sign : Fin n → Bool, |finiteSignedSum a sign| ≤ 1
 
 /-- First entry of each block. The closed form is `5 * 3 ^ j - 2`. -/
@@ -263,21 +264,25 @@ private lemma ratio_bound (n : ℕ) (hn : 7 ≤ n) :
       prefixSum_succ witness (3 * j + 1), witness_first j]
     omega
 
-/-- The witness satisfies the conjecture's ratio condition, with an eventual
-upper bound of three quarters. -/
+/-- Every ratio from index seven onward is at most three quarters. -/
+theorem witness_ratio_eventually_le :
+    ∀ᶠ n : ℕ in atTop, (witness n : ℝ) / (prefixSum witness n : ℝ) ≤ 3 / 4 := by
+  refine eventually_atTop.2 ⟨7, fun n hn ↦ ?_⟩
+  have hb := ratio_bound n hn
+  have hp : 0 < witness n := by
+    exact (by decide : 0 < witness 0).trans (witness_strictMono (by omega : 0 < n))
+  have hden : 0 < prefixSum witness n := by omega
+  have hdenR : 0 < (prefixSum witness n : ℝ) := by exact_mod_cast hden
+  have hbR : 4 * (witness n : ℝ) ≤ 3 * (prefixSum witness n : ℝ) := by exact_mod_cast hb
+  rw [div_le_iff₀ hdenR]
+  linarith
+
+/-- The ratio limsup for the witness is strictly below one. -/
 theorem witness_limsup_lt_one :
     limsup (fun n : ℕ ↦ (witness n : ℝ) / (prefixSum witness n : ℝ)) atTop < 1 := by
-  refine lt_of_le_of_lt (limsup_le_of_le (a := (3 / 4 : ℝ)) ?_ ?_) (by norm_num)
-  · exact isCoboundedUnder_le_of_le atTop (x := 0) fun n ↦ by positivity
-  · refine eventually_atTop.2 ⟨7, fun n hn ↦ ?_⟩
-    have hb := ratio_bound n hn
-    have hp : 0 < witness n := by
-      exact (by decide : 0 < witness 0).trans (witness_strictMono (by omega : 0 < n))
-    have hden : 0 < prefixSum witness n := by omega
-    have hdenR : 0 < (prefixSum witness n : ℝ) := by exact_mod_cast hden
-    have hbR : 4 * (witness n : ℝ) ≤ 3 * (prefixSum witness n : ℝ) := by exact_mod_cast hb
-    rw [div_le_iff₀ hdenR]
-    linarith
+  refine lt_of_le_of_lt (limsup_le_of_le (a := (3 / 4 : ℝ)) ?_ witness_ratio_eventually_le)
+    (by norm_num)
+  exact isCoboundedUnder_le_of_le atTop (x := 0) fun n ↦ by positivity
 
 private lemma gridDist_nonneg (spacing x : ℝ) : 0 ≤ gridDist spacing x :=
   abs_nonneg _
@@ -376,7 +381,7 @@ theorem disproof : ¬ Conjecture := by
   have hpos : ∀ n : ℕ, 0 < witness n := fun n ↦
     (by decide : 0 < witness 0).trans_le (witness_strictMono.monotone (Nat.zero_le n))
   obtain ⟨N, hN⟩ := eventually_atTop.1
-    (h witness hpos witness_grid_diverges witness_limsup_lt_one)
+    (h witness hpos witness_grid_diverges ⟨3 / 4, by norm_num, witness_ratio_eventually_le⟩)
   obtain ⟨sign, hsign⟩ := hN (3 * N + 1) (by omega)
   have hgap := (completed_prefix_minimum N).2 ⟨sign, rfl⟩
   omega
