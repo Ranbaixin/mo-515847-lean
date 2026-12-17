@@ -22,10 +22,11 @@ classification:
   - 11B75
 sources:
 - title: Individual and uniform bounds for signed prefix minima
-  type: original-proof
+  type: research note
+  id: https://github.com/Ranbaixin/mo-515847-lean/blob/dccb672e1d0903c144424374eac8448828da43ea/README.md
   authors:
   - Ranbaixin
-  relationship: other
+  relationship: formalizes
   location: README.md, sections A and B
   note: The proofs accompany this formalization. No research priority claim is made.
 - title: Parameterization of the triple construction
