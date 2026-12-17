@@ -25,7 +25,7 @@ sources:
   type: original-proof
   authors:
   - Ranbaixin
-  relationship: formalizes
+  relationship: other
   location: README.md, sections A and B
   note: The proofs accompany this formalization. No research priority claim is made.
 - title: Parameterization of the triple construction
