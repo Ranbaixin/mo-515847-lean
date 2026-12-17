@@ -1,77 +1,65 @@
-# A strictly increasing counterexample to MathOverflow 515847
+# How large can the least absolute signed prefix sum be?
 
-Let $a_0,a_1,\ldots$ be positive integers. John C asked whether the following
-two hypotheses guarantee that every sufficiently long prefix admits signs
-whose sum has absolute value at most one. For each real $\lambda>1$, write
-$d_\lambda(t)=\min_{k\in\mathbb Z}|t-k\lambda|$. The first hypothesis is
-$\sum_{n\ge0}d_\lambda(a_n)=+\infty$ for all $\lambda>1$. The second is
-$\limsup_{n\to\infty} a_n/(\sum_{i<n}a_i)<1$.
-[MathOverflow question 515847](https://mathoverflow.net/questions/515847)
+Ranbaixin · [Independent statements](Challenge.lean) · [Parameterized examples](FixedK.lean) · [Bounds](Bounded.lean) · [Sources and attribution](formalization.yaml)
 
-The conjecture is false. Take $a_0=2$ and append blocks $(x_j,x_j+1,2x_j+1)$
-with $x_0=3$ and $x_{j+1}=3x_j+4$. The sequence is strictly increasing and
-satisfies the hypotheses, with the ratio eventually at most $3/4$. For
-every $j\ge0$, the minimum absolute signed sum of the first $1+3j$ terms
-is exactly $2$.
+Consider a sequence of nonnegative integers. Write $P_n=a_1+\cdots+a_n$, $P_0=0$, and
 
-## Proof
+$$M_n=\min_{\epsilon_i\in\{-1,1\}}\left|\sum_{i=1}^n\epsilon_i a_i\right|.$$
 
-Let $S_j$ be the sum preceding block $j$. It satisfies $S_0=2$ and
-$S_{j+1}=S_j+4x_j+2$, so $2x_j-S_j=4+6j$. The possible signed contributions
-of block $j$ are $0,\pm2x_j,\pm2(x_j+1),\pm2(2x_j+1)$. The formal proof
-uses induction on the number of complete blocks. A zero contribution
-preserves the prefix bound by induction. A nonzero one has magnitude at
-least $2x_j$ and exceeds the possible preceding magnitude $S_j$ by at
-least $4$. Choosing $+,+,-$ in every block leaves the initial $2$.
+One may choose fresh signs for each prefix. [MathOverflow 515847](https://mathoverflow.net/questions/515847) asks about an eventual bound of one under a growth condition and a lattice condition. The [previous entry](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000050&version=1) refutes that bound. Here we separate two quantifiers. **Every sequence satisfying the growth condition and having positive first term has its own finite bound. No finite eventual bound works across all admissible sequences**, even for strictly increasing ones with ratio limsup exactly one half.
 
-Taking nearest lattice points for $x_j$ and $x_j+1$ and subtracting gives
-$d_\lambda(x_j)+d_\lambda(x_j+1)\ge d_\lambda(1)>0$. Each block therefore
-contributes a fixed positive lower bound to the partial sums for a fixed
-$\lambda>1$. For the ratio, $3S_2\ge4x_2$ and the recurrence preserves
-$3S_j\ge4x_j$ from that point. The denominators in block $j$ are
-$S_j,S_j+x_j,S_j+2x_j+1$, which give the bound $3/4$ at each position.
+## A. A prescribed minimum at every third prefix
 
-## Relation to completeness
+For every positive integer $K$, begin with $K$ and append triples
 
-A signed sum of a prefix of total $S$ has the form $S-2t$, where $t$ is
-a subset sum of that prefix. Thus the conjecture concerns the attainable
-subset sums at the centre of every sufficiently long prefix. The
-counterexample separates the two stated hypotheses from this central
-coverage, even for distinct terms and with a quantitative ratio bound.
-Fan's sufficient conditions for strong completeness combine lattice
-divergence with a density hypothesis. Geneson obtains central prefix
-intervals under a prior completeness hypothesis and a growth condition.
-[Fan, Corollary 1.3](https://arxiv.org/html/2607.14071v7) ·
-[Geneson, Theorem 2](https://arxiv.org/abs/2609.25107v1)
+$$(x_j,x_j+1,2x_j+1),\qquad x_0=K+1,\quad x_{j+1}=3x_j+2.$$
 
-## Formalization
+The sequence is strictly increasing. If $S_j=P_{1+3j}$ is the sum immediately before triple $j$, induction gives $x_j+1=(K+2)3^j$ and $2x_j-S_j=K+2+2j$. A triple contributes zero under the signs $(+,+,-)$. Any nonzero signed contribution has magnitude at least $2x_j$. Considering the last nonzero triple shows that the magnitude in that case exceeds $K$. Consequently $M_{1+3j}=K$ for every $j\ge0$.
 
-The checked declaration is `MO515847.disproof : ¬ MO515847.Conjecture`.
-`Fin n → Bool` supplies one sign per term in the length-`n` prefix.
-Indexing starts at zero. The ratio hypothesis requires a real constant
-$c<1$ that bounds every sufficiently late ratio. This is equivalent to an
-extended-real limsup below one. The first ratio has an empty preceding
-sum, and the eventual bound depends only on later ratios.
+For any real spacing $\lambda>1$, the distances of consecutive integers to $\lambda\mathbb Z$ add to at least the distance from 1 to that lattice, which is positive. Each triple supplies such a pair. Therefore the sum of distances diverges for each fixed spacing. Since $S_j/x_j\to2$, the successive term-to-preceding-sum ratios along the three positions tend to $1/2,1/3,1/2$. Taking $K=C+1$ defeats any proposed common eventual bound $C$.
 
-`StatementAudit.lean` states the original conjecture with one-based indices,
-minima over the lattice and over integer signs, and an extended-real limsup.
-`MO515847Audit.sourceStatement_iff` proves both directions of its equivalence
-with the Comparator statement, and `MO515847Audit.source_disproof` derives its
-negation. The Solution proves the exact block-prefix minimum in
-`MO515847.completed_prefix_minimum`. The refutation uses
-`propext`, `Classical.choice` and `Quot.sound`.
+## B. An exact test for a bound at all prefixes
 
-Build with Lean 4.35.0 and the Mathlib revision in the Lake manifest.
+For every nonnegative integer $C$, without a monotonicity hypothesis,
+
+$$\big(\forall n\ge0,\ M_n\le C\big)\quad\Longleftrightarrow\quad
+\big(\forall n\ge0,\ a_{n+1}\le P_n+C\big).$$
+
+Necessity follows since the preceding terms can cancel at most $P_n$ of the next term. For sufficiency, inductively approximate every integer $t$ in $[-P_n,P_n]$ to within $C$ by a signed sum. To append $x=a_{n+1}$, symmetry lets us take $0\le t\le P_n+x$. If $t-x\ge-P_n$, approximate $t-x$ and append $+x$. Otherwise the signed sum $x-P_n$ lies above $t$ by at most $C$. The empty prefix starts the induction. Taking $t=0$ proves the bound.
+
+If $a_1>0$ and $\limsup a_{n+1}/P_n<1$, then $a_{n+1}\le P_n$ eventually. The positive excesses on the finitely many earlier prefixes have a finite maximum after adjoining zero. This gives a bound for that sequence, with no lattice assumption.
+
+## Map to the six compared theorems
+
+The root namespace is `MO515847Extensions`. The comparison uses [comparator-prefix.json](comparator-prefix.json) with [PrefixSolution.lean](PrefixSolution.lean) importing both proof modules.
+
+| Declaration | Mathematical content |
+| --- | --- |
+| `FixedK.source_fixed_K` | The explicit sequence, strict increase, positivity at positive indices, divergence for every spacing, exact ratio limsup and all prescribed prefix minima in A |
+| `FixedK.no_uniform_final_bound` | No common eventual bound, even allowing the threshold to depend on the sequence |
+| `signedSum_approx_of_excess_le` | Approximation of every integer in the signed interval, assuming the excess bounds in B |
+| `signedMinimum_all_le_iff` | Equivalence in B for every nonnegative integer sequence and every natural bound |
+| `source_signedMinimum_bounded` | A bound at all prefixes depending on the given sequence |
+| `source_signedMinimum_limsup_lt_top` | Finiteness of the extended-real upper limit for that sequence |
+
+The source-facing statements index terms from one. The witness has a dummy zero at index zero. The ratio at an empty denominator uses Lean division by zero and has no effect on the limsup. The two general excess lemmas index from zero, so `a n` there is the next entry after a prefix of length $n$. [SignedPrefixes.lean](SignedPrefixes.lean) relates Boolean signs to the minimum over integer signs. The minimum is attained on a finite set. The lattice distance is the infimum over all integer multiples.
+
+## Provenance and scope
+
+Daily knowledge suggested the parameterization of the earlier triple construction. The [original Lean counterexample and statement audit](https://github.com/Ranbaixin/mo-515847-lean/tree/dd776f869cee8a08d4c2be5f19201292b144317d) are reused unchanged as dependencies. The previous comparison selected only the refutation. Its witness and the new family have different recurrences.
+
+For nondecreasing positive terms and $C\ge1$, the sufficient bound in B also follows from [Bruno and O’Shea, Theorem 2.1](https://arxiv.org/html/1010.5485v2#S2) with $r=1$ and $e=C-1$. The subset sums have gaps at most $C$, so some subset sum is within $C/2$ of the midpoint. Passing to signed sums doubles the error. The formal proof here works directly in the supplied order and includes $C=0$. We make no priority claim for the construction or the criterion.
+
+OpenAI Codex assisted with the mathematics, Lean proofs, verification and exposition. Ranbaixin maintains this repository. The license is [Apache-2.0](LICENSE).
+
+## Reproduction
+
+Use the pinned Lean toolchain and Mathlib revision. From the root run
 
 ```sh
 lake exe cache get
-lake build
-lake comparator
+lake build PrefixSolution Challenge
+lake comparator --config=comparator-prefix.json --paranoid
 ```
 
-The prior public version of this proof was a Lean 4.33.1 development
-prepared for Ranbaixin with OpenAI Codex (GPT-6).
-This project ports the proof to Lean's module system and supplies the statement
-for Comparator. John C is credited as the proposer. The code in this project
-is licensed under Apache-2.0.
-[Prior formalization](https://github.com/Ranbaixin/open-math-agents/tree/d8379a2af668fd685a82bd3c0f4489c8212c5e76/research/mo-515847)
+Only the independent challenge uses placeholders, one for each comparison. No solution module imports the challenge. The permitted axioms are propositional extensionality, classical choice and quotient soundness.

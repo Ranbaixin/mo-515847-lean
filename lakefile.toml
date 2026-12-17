@@ -1,6 +1,6 @@
 name = "MO515847"
 version = "0.1.0"
-defaultTargets = ["Challenge", "Solution", "StatementAudit"]
+defaultTargets = ["Challenge", "PrefixSolution"]
 
 [[require]]
 name = "mathlib"
@@ -15,3 +15,15 @@ name = "Solution"
 
 [[lean_lib]]
 name = "StatementAudit"
+
+[[lean_lib]]
+name = "SignedPrefixes"
+
+[[lean_lib]]
+name = "FixedK"
+
+[[lean_lib]]
+name = "Bounded"
+
+[[lean_lib]]
+name = "PrefixSolution"

@@ -1,98 +1,178 @@
-version: "v0.4"
-
+version: v0.4
 project:
-  name: A strictly increasing counterexample to MathOverflow 515847
-  description: >-
-    We refute a conjecture on balancing the sign choices of long prefixes of
-    positive integer sequences. A strictly increasing sequence has divergent
-    total distance to every real lattice of spacing greater than one, and its
-    term-to-preceding-sum ratios are eventually at most 3/4. At the end of every
-    complete three-term block, the smallest possible absolute signed sum is
-    exactly 2. This gives infinitely many prefixes that fail the proposed
-    bound of 1.
+  name: Individual and uniform bounds for signed prefix minima
+  description: For each positive integer K we construct a strictly increasing sequence of positive integers
+    with divergent total distance to every real lattice of spacing greater than one and with term-to-preceding-sum
+    ratio limsup 1/2. The least absolute signed sum of the first 1+3j terms is K for every nonnegative
+    integer j. Hence no eventual bound is shared by all admissible sequences. For a sequence of nonnegative
+    integers in any order, a natural number C bounds the minima at every prefix exactly when each term
+    is at most the sum of all preceding terms plus C. In particular a positive first term and ratio
+    limsup below one imply a bound depending on that sequence.
   authors:
-    - Ranbaixin
+  - Ranbaixin
   responsible_maintainers:
-    - Ranbaixin
+  - Ranbaixin
   license: Apache-2.0
-
 classification:
-  arxiv: [math.NT, math.CO]
-  msc2020: ["11B13", "11B75"]
-
+  arxiv:
+  - math.NT
+  - math.CO
+  msc2020:
+  - 11B13
+  - 11B75
 sources:
-  - title: A strictly increasing counterexample to MathOverflow 515847
-    authors: [Ranbaixin]
-    id: https://github.com/Ranbaixin/open-math-agents/tree/d8379a2af668fd685a82bd3c0f4489c8212c5e76/research/mo-515847
-    type: other
-    relationship: adapts
-    note: Ports the prior public Lean proof and gives the same refutation a standalone Comparator project.
-  - title: MathOverflow question 515847 on eventual balanced signed sums
-    contributors:
-      - name: John C
-        role: problem proposer
-    id: https://mathoverflow.net/questions/515847
-    type: web discussion
-    relationship: background
-    note: Gives the question and its two hypotheses.
-  - title: Strongly complete sets and a conjecture of Erdős
-    authors: [Steve Fan]
-    id: https://arxiv.org/abs/2607.14071v7
-    type: paper
-    relationship: background
-    note: Establishes strong completeness from the lattice condition together with a density condition.
-  - title: Deletion thresholds and exponential examples for complete sequences
-    authors: [Jesse Geneson]
-    id: https://arxiv.org/abs/2609.25107v1
-    type: paper
-    relationship: background
-    note: Describes a central interval of prefix subset sums under a prior completeness hypothesis and a growth condition.
-
+- title: Individual and uniform bounds for signed prefix minima
+  type: original-proof
+  authors:
+  - Ranbaixin
+  relationship: formalizes
+  location: README.md, sections A and B
+  note: The proofs accompany this formalization. No research priority claim is made.
+- title: Parameterization of the triple construction
+  type: conversation
+  relationship: adapts
+  contributors:
+  - name: Daily knowledge
+    role: suggested the parameterization
+  note: Credit for the suggestion to vary the initial term in the earlier construction. The proofs of
+    the precise statements are supplied here.
+- title: A strictly increasing counterexample to MathOverflow 515847
+  type: other
+  authors:
+  - Ranbaixin
+  relationship: adapts
+  id: https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000050&version=1
+  note: Earlier refutation with a different recurrence. The present comparison selects six extension
+    theorems.
+- title: 'Relaxed complete partitions: an error-correcting Bachet’s problem'
+  authors:
+  - Jorge Bruno
+  - Edwin O’Shea
+  id: https://arxiv.org/abs/1010.5485v2
+  type: paper
+  relationship: background
+  location: Theorem 2.1
+  note: For nondecreasing positive terms and a positive integer bound, the subset-sum gap characterization
+    implies the sufficient signed bound. The present proof allows arbitrary order and zero terms.
+- title: MathOverflow question 515847 on eventual balanced signed sums
+  contributors:
+  - name: John C
+    role: problem proposer
+  id: https://mathoverflow.net/questions/515847
+  type: web discussion
+  relationship: background
+  note: Gives the question and its two hypotheses.
 related_formalizations:
-  - id: https://github.com/Ranbaixin/open-math-agents/blob/d8379a2af668fd685a82bd3c0f4489c8212c5e76/research/mo-515847/SignedSums.lean
-    relationship: adapts
-    note: The same counterexample and proof structure in the original Lean 4.33.1 development.
-
+- id: https://github.com/Ranbaixin/mo-515847-lean/tree/dd776f869cee8a08d4c2be5f19201292b144317d
+  relationship: builds-on
+  note: The original Solution and StatementAudit modules are retained verbatim for the lattice and sign
+    definitions and supporting lemmas. The earlier disproof is outside this comparison.
 status:
-  scope: The complete refutation of the conjecture as stated in MathOverflow question 515847.
+  scope: Six results on the prescribed subsequence of minima, failure of a shared eventual bound, signed
+    approximation, the all-prefix criterion, the individual bound and its limsup consequence.
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: [propext, Classical.choice, Quot.sound]
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
   main_results:
-    - declaration: MO515847.disproof
-      file: Solution.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-
+  - declaration: MO515847Extensions.FixedK.source_fixed_K
+    file: FixedK.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
+  - declaration: MO515847Extensions.FixedK.no_uniform_final_bound
+    file: FixedK.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
+  - declaration: MO515847Extensions.signedSum_approx_of_excess_le
+    file: Bounded.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
+  - declaration: MO515847Extensions.signedMinimum_all_le_iff
+    file: Bounded.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
+  - declaration: MO515847Extensions.source_signedMinimum_bounded
+    file: Bounded.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
+  - declaration: MO515847Extensions.source_signedMinimum_limsup_lt_top
+    file: Bounded.lean
+    sorry_count: 0
+    axioms:
+    - propext
+    - Quot.sound
+    - Classical.choice
+    comparator_config: comparator-prefix.json
 automation:
   methods:
-    - method: agent
-      models: [OpenAI GPT-6]
-      framework: OpenAI Codex
-      tool_setup: Codex developed the construction and formal proof, audited the statement, and prepared the Lean port with Mathlib and Lake.
-  notes: Ranbaixin set the research scope and approved the first public snapshot.
-
+  - method: agent
+    models:
+    - OpenAI GPT-6
+    - OpenAI GPT-6.3 Astra
+    framework: OpenAI Codex
+    tool_setup: Codex developed and checked the formal proofs in Lean with Mathlib, prepared the comparison
+      and exposition, and audited source correspondence.
+  notes: Ranbaixin directs the project and maintains the repository. Separate agent review and mechanical
+    checks were used.
 fidelity:
-  divergences: >-
-    The Lean sequence is zero-indexed and uses rounding to compute distance
-    to the lattice. The solution proves that rounding gives the minimum over
-    all lattice points. The ratio hypothesis uses an eventual real upper
-    bound strictly below one, and StatementAudit proves its equivalence to
-    the source's extended-real limsup condition. The first ratio uses Lean's
-    convention for division by zero, and an eventual bound concerns only the tail.
-
+  divergences: The example and the ratio statements use one-based indexing with a dummy zeroth term.
+    Lean evaluates division by zero at the initial denominator, which does not affect a limsup at infinity.
+    The two general excess lemmas start at index zero. Each prefix permits its own signs. The proof
+    uses integer and Boolean signs and verifies the correspondence. There is no requirement of a single
+    choice working simultaneously on all prefixes.
 review:
   status: agent-reviewed
-  notes: StatementAudit proves equivalence to an independently restated one-based conjecture using integer signs and the extended-real limsup.
-
+  notes: The source-facing formulation and the independent challenge were checked against the two quantifier
+    orders. The challenge has six deliberate comparison placeholders. The solution imports no challenge
+    and uses only the listed axioms.
 alignment:
-  namespace: MO515847
+  namespace: MO515847Extensions
   statements:
-    - source: MathOverflow question 515847
-      lean: MO515847.disproof
-      module: Solution
-      status: proved
-      note: StatementAudit establishes both directions of the statement equivalence and derives the negation of its source formulation.
-
-acknowledgements: John C posed the question. The proof uses Lean and Mathlib.
+  - source: README.md, A, explicit sequence
+    lean: MO515847Extensions.FixedK.source_fixed_K
+    module: FixedK
+    status: proved
+  - source: README.md, A, no uniform eventual bound
+    lean: MO515847Extensions.FixedK.no_uniform_final_bound
+    module: FixedK
+    status: proved
+  - source: README.md, B, interval approximation
+    lean: MO515847Extensions.signedSum_approx_of_excess_le
+    module: Bounded
+    status: proved
+  - source: README.md, B, exact criterion
+    lean: MO515847Extensions.signedMinimum_all_le_iff
+    module: Bounded
+    status: proved
+  - source: README.md, B, individual bound
+    lean: MO515847Extensions.source_signedMinimum_bounded
+    module: Bounded
+    status: proved
+  - source: README.md, B, finite limsup
+    lean: MO515847Extensions.source_signedMinimum_limsup_lt_top
+    module: Bounded
+    status: proved
+acknowledgements: John C posed the original problem. Daily knowledge suggested the extension in A. See
+  the discussion of Bruno and O’Shea in B.

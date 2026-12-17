@@ -1,0 +1,17 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PrefixSolution",
+  "theorem_names": [
+    "MO515847Extensions.FixedK.source_fixed_K",
+    "MO515847Extensions.FixedK.no_uniform_final_bound",
+    "MO515847Extensions.signedSum_approx_of_excess_le",
+    "MO515847Extensions.signedMinimum_all_le_iff",
+    "MO515847Extensions.source_signedMinimum_bounded",
+    "MO515847Extensions.source_signedMinimum_limsup_lt_top"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
